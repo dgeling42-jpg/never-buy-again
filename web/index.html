@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NeverBuyAgain — Personal Shopping Blacklist &amp; Reorder Memory</title>
+<style>
+  :root {
+    --bg: #080d1a;
+    --card: #11182c;
+    --border: #1e293b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --red: #ef4444;
+    --green: #10b981;
+    --accent: #38bdf8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: radial-gradient(circle at 20% 0%, #2a1426 0%, var(--bg) 48%);
+    color: var(--text); line-height: 1.6;
+  }
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 0 20px; }
+  nav { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; gap: 12px; flex-wrap: wrap; }
+  .logo { font-weight: 800; font-size: 19px; letter-spacing: -0.02em; }
+  .logo span { color: var(--red); }
+  .nav-links { display: flex; align-items: center; gap: 18px; font-size: 14px; }
+  .nav-links a { color: var(--muted); text-decoration: none; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    text-decoration: none; color: #fff !important; background: var(--red); font-weight: 700;
+    padding: 9px 18px; border-radius: 999px; font-size: 14px;
+  }
+  .hero { text-align: center; padding: 54px 0 36px; }
+  .pill {
+    display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 13px;
+    background: rgba(239, 68, 68, 0.14); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35);
+    margin-bottom: 18px;
+  }
+  h1 { font-size: clamp(28px, 4.8vw, 48px); line-height: 1.16; margin: 0 0 14px; letter-spacing: -0.03em; }
+  .sub-zh { font-size: clamp(16px, 2.2vw, 20px); color: #cbd5e1; margin: 0 0 16px; }
+  .lead { max-width: 680px; margin: 0 auto 28px; color: var(--muted); font-size: 16px; }
+  .cta-row { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+  .btn-primary {
+    text-decoration: none; background: linear-gradient(135deg, #ef4444, #f97316); color: #fff;
+    font-weight: 800; padding: 14px 28px; border-radius: 12px; font-size: 15px;
+  }
+  .btn-secondary {
+    text-decoration: none; border: 1px solid #334155; color: var(--text);
+    font-weight: 600; padding: 14px 26px; border-radius: 12px; font-size: 15px;
+  }
+  .demo-box {
+    margin: 34px auto 44px; max-width: 760px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 18px; padding: 22px; text-align: left;
+  }
+  .demo-alert {
+    background: #1f1115; border: 1.5px solid rgba(239, 68, 68, 0.55); border-left: 5px solid #ef4444;
+    border-radius: 12px; padding: 14px 16px; margin-bottom: 14px;
+  }
+  .demo-alert b { color: #f87171; }
+  .demo-alert p { margin: 6px 0 0; font-size: 14px; color: #e2e8f0; }
+  .demo-green {
+    background: #0e1f1a; border: 1.5px solid rgba(16, 185, 129, 0.55); border-left: 5px solid #10b981;
+    border-radius: 12px; padding: 14px 16px;
+  }
+  .demo-green b { color: #34d399; }
+  .demo-green p { margin: 6px 0 0; font-size: 14px; color: #e2e8f0; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin: 36px 0; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+  .card h3 { margin: 0 0 10px; font-size: 17px; }
+  .card p { margin: 0; color: var(--muted); font-size: 14px; }
+  .pricing { padding: 32px 0 56px; }
+  .pricing h2 { text-align: center; font-size: 30px; margin-bottom: 8px; }
+  .pricing-sub { text-align: center; color: var(--muted); margin-bottom: 30px; }
+  .price-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+  .price-card { position: relative; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 28px; }
+  .price-card.featured { border-color: var(--red); }
+  .tag { position: absolute; top: 18px; right: 18px; background: rgba(239, 68, 68, 0.16); color: #fca5a5; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+  .price { font-size: 38px; font-weight: 800; margin: 14px 0 6px; }
+  .price span { font-size: 14px; font-weight: 500; color: var(--muted); }
+  ul.feat { list-style: none; padding: 0; margin: 20px 0 26px; font-size: 14px; color: #cbd5e1; }
+  ul.feat li { padding: 7px 0; border-bottom: 1px solid rgba(30, 41, 59, 0.6); }
+  ul.feat li::before { content: "✓ "; color: var(--green); font-weight: 700; }
+  .full-btn { display: block; text-align: center; width: 100%; }
+  footer { border-top: 1px solid var(--border); padding: 28px 0 44px; text-align: center; color: var(--muted); font-size: 13px; }
+  .footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 18px; margin-bottom: 12px; }
+  .footer-links a { color: #cbd5e1; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="logo">NeverBuy<span>Again</span></div>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="./app.html">Open Mobile Web App</a>
+      <a href="mailto:dgeling42@gmail.com">Support</a>
+      <a class="nav-cta" href="./app.html">Try Free Now</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="pill">100% Private &amp; Local-First · Chrome / Edge Extension + Mobile Web App</div>
+    <h1>Never Accidentally Buy the<br/>Same Bad Product Twice.</h1>
+    <p class="sub-zh">个人私密购物避雷与回购本 —— 记一次，半年后再刷到这家店自动弹窗拦住你</p>
+    <p class="lead">
+      Bought poor-quality underwear, salty takeout, or a disappointing brand and worried you'll forget six months later? Mark any shop, brand, or product once in 2 seconds. Next time you visit that store on Amazon, Taobao, JD, or any website, NeverBuyAgain pops up your own private reminder automatically.
+    </p>
+    <div class="cta-row">
+      <a class="btn-primary" href="./app.html">Open Instant Web App (Free)</a>
+      <a class="btn-secondary" href="#pricing">Get Chrome Extension &amp; Pro</a>
+    </div>
+
+    <div class="demo-box">
+      <div class="demo-alert">
+        <b>⚠️ Personal Blacklist Alert · 个人避雷提醒（记录于 2026-12-21）</b>
+        <p>Matched brand keyword <code>XX内衣旗舰店</code> — “洗两次就起球、松紧带变形，别被大促低价骗了！”</p>
+      </div>
+      <div class="demo-green">
+        <b>💚 Buy Again Favorite · 个人回购清单（记录于 2026-11-11）</b>
+        <p>Matched brand keyword <code>ComfortCotton Official</code> — “版型很舒服不起球，记得直接买 L 码！”</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid-3" id="features">
+    <div class="card">
+      <h3>⚡ 2-Second Private Marking</h3>
+      <p>Automatically detects shop name, brand, and clean product link on Amazon, Taobao, Tmall, JD, and standalone stores. Pick ❌ Avoid or ✅ Buy Again and add a one-line note.</p>
+    </div>
+    <div class="card">
+      <h3>🚨 Auto-Alert Months Later</h3>
+      <p>Even if the store lists a brand-new product URL, NeverBuyAgain matches your saved brand/shop keyword and displays a clean floating reminder banner right before you click Buy.</p>
+    </div>
+    <div class="card">
+      <h3>🔒 100% Private Local Storage</h3>
+      <p>Your notes stay strictly on your own device—never published publicly, never sold, zero tracking. Export a JSON file anytime to back up or share privately with your family.</p>
+    </div>
+  </section>
+
+  <section class="pricing" id="pricing">
+    <h2>Simple, Honest Pricing</h2>
+    <p class="pricing-sub">One avoided bad purchase pays for an entire year · Cancel anytime · 14-day refund policy</p>
+    <div class="price-grid">
+      <div class="price-card">
+        <h3>Free</h3>
+        <div class="price">$0<span> / forever</span></div>
+        <p style="color:var(--muted);font-size:14px;">Everything you need to start avoiding repeat mistakes</p>
+        <ul class="feat">
+          <li>Up to 30 personal Avoid &amp; Buy-Again entries</li>
+          <li>Auto-alert banners on Amazon, Taobao, JD &amp; any website</li>
+          <li>100% local private storage &amp; JSON backup</li>
+          <li>Instant mobile web app access</li>
+        </ul>
+        <a class="btn-secondary full-btn" href="./app.html">Start Free Now</a>
+      </div>
+
+      <div class="price-card featured">
+        <span class="tag">Best Value</span>
+        <h3>Pro Yearly</h3>
+        <div class="price">$19<span> / year ($1.58/mo)</span></div>
+        <p style="color:var(--muted);font-size:14px;">Unlimited personal &amp; family shopping memory</p>
+        <ul class="feat">
+          <li>Unlimited Avoid &amp; Buy-Again entries</li>
+          <li>Multi-device backup &amp; Family Share pack export/import</li>
+          <li>Custom brand &amp; shop keyword matching rules</li>
+          <li>Priority feature requests &amp; email support</li>
+        </ul>
+        <a class="btn-primary full-btn" href="mailto:dgeling42@gmail.com?subject=NeverBuyAgain%20Pro%20Yearly">Upgrade to Pro ($19/yr)</a>
+      </div>
+
+      <div class="price-card">
+        <h3>Pro Monthly</h3>
+        <div class="price">$3.99<span> / month</span></div>
+        <p style="color:var(--muted);font-size:14px;">Flexible monthly subscription, cancel anytime</p>
+        <ul class="feat">
+          <li>All Pro Yearly features included</li>
+          <li>Unlimited entries &amp; custom keyword matching</li>
+          <li>Family Share JSON pack &amp; priority support</li>
+          <li>14-day satisfaction refund guarantee</li>
+        </ul>
+        <a class="btn-secondary full-btn" href="mailto:dgeling42@gmail.com?subject=NeverBuyAgain%20Pro%20Monthly">Subscribe Monthly ($3.99/mo)</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-links">
+      <a href="./terms.html">Terms of Service</a>
+      <a href="./privacy.html">Privacy Policy</a>
+      <a href="./refund.html">Refund Policy</a>
+      <a href="mailto:dgeling42@gmail.com">Support: dgeling42@gmail.com</a>
+    </div>
+    <div>© 2026 NeverBuyAgain · Personal Productivity &amp; Shopping Memory Software · 100% Private Local-First</div>
+  </footer>
+</div>
+</body>
+</html>

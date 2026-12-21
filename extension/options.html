@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的个人避雷与回购本 — NeverBuyAgain</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <h1>🛡️ 我的个人购物避雷与回购本</h1>
+        <p class="subtitle">100% 本地隐私存储 · 绝不公开上传 · 下次逛到同店铺或品牌自动弹窗提醒</p>
+      </div>
+      <div class="actions">
+        <button id="exportBtn" class="btn secondary" type="button">导出备份 / 分享给家人 (JSON)</button>
+        <label class="btn secondary file-btn">
+          导入备份
+          <input id="importInput" type="file" accept="application/json" hidden />
+        </label>
+      </div>
+    </header>
+
+    <section class="card quick-add">
+      <h2>➕ 手动快速记一条（外卖 / 线下店 / 网购通用）</h2>
+      <form id="manualForm" class="manual-grid">
+        <select id="mVerdict">
+          <option value="avoid">❌ 避雷 · 别再买</option>
+          <option value="buy_again">✅ 好用 · 可回购</option>
+        </select>
+        <input id="mKeyword" type="text" placeholder="品牌 / 店铺名 / 关键词（如：XX内衣、某外卖店）" required />
+        <select id="mCategory">
+          <option value="服饰内衣">服饰内衣</option>
+          <option value="外卖餐饮">外卖餐饮</option>
+          <option value="日用百货">日用百货</option>
+          <option value="美妆个护">美妆个护</option>
+          <option value="数码家电">数码家电</option>
+          <option value="零食生鲜">零食生鲜</option>
+          <option value="宠物用品">宠物用品</option>
+          <option value="酒店出行">酒店出行</option>
+          <option value="其他">其他</option>
+        </select>
+        <input id="mNote" type="text" placeholder="备注：为什么避雷或推荐？（如：洗两次就起球）" />
+        <button class="btn primary" type="submit">保存记录</button>
+      </form>
+    </section>
+
+    <section class="toolbar">
+      <div class="tabs">
+        <button class="tab active" data-filter="all">全部 (<span id="cntAll">0</span>)</button>
+        <button class="tab" data-filter="avoid">❌ 避雷黑名单 (<span id="cntAvoid">0</span>)</button>
+        <button class="tab" data-filter="buy_again">✅ 无限回购 (<span id="cntBuy">0</span>)</button>
+      </div>
+      <input id="searchInput" class="search" type="search" placeholder="搜索品牌、店铺、备注、标签..." />
+    </section>
+
+    <div id="statusBar" class="status-bar"></div>
+    <div id="entriesList" class="entries-grid"></div>
+  </div>
+
+  <script src="shared/matcher.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

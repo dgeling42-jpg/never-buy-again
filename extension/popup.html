@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeverBuyAgain</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="dot"></span>
+        <span>NeverBuyAgain</span>
+      </div>
+      <button id="openOptions" class="link-btn" type="button">我的避雷本 ↗</button>
+    </header>
+
+    <div id="existingBanner" class="existing hidden"></div>
+
+    <form id="entryForm" class="form">
+      <div class="verdict-toggle" role="radiogroup">
+        <button type="button" class="v-btn active avoid" data-verdict="avoid">❌ 避雷 · 别再买</button>
+        <button type="button" class="v-btn buy" data-verdict="buy_again">✅ 好用 · 可回购</button>
+      </div>
+
+      <label class="field">
+        <span class="label">品牌 / 店铺名 / 关键词 <small>(下次在任意页面刷到都会提醒)</small></span>
+        <input id="keywordInput" type="text" placeholder="例如：XX内衣旗舰店、某品牌名" autocomplete="off" />
+      </label>
+
+      <div class="row-2">
+        <label class="field">
+          <span class="label">分类</span>
+          <select id="categorySelect">
+            <option value="服饰内衣">服饰内衣</option>
+            <option value="外卖餐饮">外卖餐饮</option>
+            <option value="日用百货">日用百货</option>
+            <option value="美妆个护">美妆个护</option>
+            <option value="数码家电">数码家电</option>
+            <option value="零食生鲜">零食生鲜</option>
+            <option value="宠物用品">宠物用品</option>
+            <option value="酒店出行">酒店出行</option>
+            <option value="其他">其他</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="label">参考价格 <small>(选填)</small></span>
+          <input id="priceInput" type="text" placeholder="¥59 / $19" autocomplete="off" />
+        </label>
+      </div>
+
+      <div class="field">
+        <span class="label">快捷标签 <small>(点击即选)</small></span>
+        <div id="quickTags" class="chips"></div>
+      </div>
+
+      <label class="field">
+        <span class="label">给未来自己的提醒</span>
+        <textarea id="noteInput" rows="2" placeholder="例如：洗两次就起球、肩带易松，别被促销骗了"></textarea>
+      </label>
+
+      <label class="check-row">
+        <input id="matchDomainCheck" type="checkbox" />
+        <span id="matchDomainLabel">同时匹配整个网站域名</span>
+      </label>
+
+      <button id="saveBtn" class="save-btn avoid" type="submit">加入个人避雷本</button>
+    </form>
+
+    <footer class="foot">
+      <span id="statsText">已记录 0 条 · 100% 本地隐私存储</span>
+      <span id="toast" class="toast"></span>
+    </footer>
+  </div>
+
+  <script src="shared/matcher.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

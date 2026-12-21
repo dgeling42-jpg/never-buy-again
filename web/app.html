@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NeverBuyAgain 手机/网页版个人避雷本</title>
+<style>
+  :root {
+    --bg: #080d1a; --card: #11182c; --border: #1e293b; --text: #f1f5f9;
+    --muted: #94a3b8; --red: #ef4444; --green: #10b981; --accent: #38bdf8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    padding: 18px 14px 60px;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  h1 { margin: 0; font-size: 20px; }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .btn {
+    border-radius: 10px; padding: 8px 13px; font-size: 12px; font-weight: 700; cursor: pointer;
+    border: 1px solid var(--border); background: var(--card); color: var(--text); text-decoration: none;
+  }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .t-btn {
+    padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: #0b1224;
+    color: var(--muted); font-weight: 700; cursor: pointer;
+  }
+  .t-btn.active.avoid { background: rgba(239,68,68,0.2); border-color: var(--red); color: #fca5a5; }
+  .t-btn.active.buy { background: rgba(16,185,129,0.2); border-color: var(--green); color: #6ee7b7; }
+  input, select, textarea {
+    width: 100%; background: #0b1224; border: 1px solid #2b3a59; color: var(--text);
+    border-radius: 9px; padding: 10px 11px; font-size: 14px; font-family: inherit; margin-bottom: 10px;
+  }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .save {
+    width: 100%; border: none; border-radius: 10px; padding: 12px; font-size: 15px; font-weight: 800;
+    color: #fff; cursor: pointer; background: linear-gradient(135deg, #ef4444, #dc2626);
+  }
+  .save.buy_again { background: linear-gradient(135deg, #10b981, #059669); }
+  .search-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .search-bar input { margin-bottom: 0; flex: 1; min-width: 180px; }
+  .item {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px; margin-bottom: 10px;
+  }
+  .item.avoid { border-left: 4px solid var(--red); }
+  .item.buy_again { border-left: 4px solid var(--green); }
+  .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .item-note { margin-top: 7px; font-size: 13px; color: #e2e8f0; background: rgba(255,255,255,0.04); padding: 8px 10px; border-radius: 8px; }
+  .del { background: transparent; border: none; color: #f87171; cursor: pointer; font-size: 12px; }
+  .badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; font-weight: 700; }
+  .badge.avoid { background: rgba(239,68,68,0.18); color: #fca5a5; }
+  .badge.buy_again { background: rgba(16,185,129,0.18); color: #6ee7b7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>🛡️ NeverBuyAgain · 个人避雷本</h1>
+      <div class="sub">100% 本地隐私存储 · 支持导出 JSON 与电脑 Chrome 插件双向同步</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button id="exportBtn" class="btn" type="button">导出备份</button>
+      <label class="btn" style="cursor:pointer;">导入<input id="importFile" type="file" accept="application/json" hidden /></label>
+      <a class="btn" href="./index.html">官网</a>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="toggle">
+      <button type="button" class="t-btn active avoid" data-v="avoid">❌ 避雷 · 别再买</button>
+      <button type="button" class="t-btn buy" data-v="buy_again">✅ 好用 · 可回购</button>
+    </div>
+    <form id="addForm">
+      <input id="kw" type="text" placeholder="品牌 / 店铺名 / 商品关键词（如：XX内衣旗舰店）" required />
+      <div class="row">
+        <select id="cat">
+          <option value="服饰内衣">服饰内衣</option>
+          <option value="外卖餐饮">外卖餐饮</option>
+          <option value="日用百货">日用百货</option>
+          <option value="美妆个护">美妆个护</option>
+          <option value="数码家电">数码家电</option>
+          <option value="零食生鲜">零食生鲜</option>
+          <option value="宠物用品">宠物用品</option>
+          <option value="其他">其他</option>
+        </select>
+        <input id="price" type="text" placeholder="价格（选填，如 ¥59）" />
+      </div>
+      <textarea id="note" rows="2" placeholder="备注：为什么踩雷或推荐？（如：洗两次就起球、尺码偏小）"></textarea>
+      <button id="saveBtn" class="save" type="submit">记入个人避雷本</button>
+    </form>
+  </section>
+
+  <div class="search-bar">
+    <input id="q" type="search" placeholder="买之前搜一下：输入店名 / 品牌看看踩过雷没..." />
+    <select id="filter" style="width:auto;margin-bottom:0;">
+      <option value="all">全部</option>
+      <option value="avoid">仅看避雷</option>
+      <option value="buy_again">仅看回购</option>
+    </select>
+  </div>
+
+  <div id="list"></div>
+</div>
+
+<script>
+  const KEY = "nba_web_entries_v1";
+  let verdict = "avoid";
+  let entries = JSON.parse(localStorage.getItem(KEY) || "[]");
+
+  const esc = (s) => String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+  function persist() {
+    localStorage.setItem(KEY, JSON.stringify(entries));
+    render();
+  }
+
+  function render() {
+    const q = document.getElementById("q").value.trim().toLowerCase();
+    const f = document.getElementById("filter").value;
+    const shown = entries.filter(e => {
+      if (f !== "all" && e.verdict !== f) return false;
+      if (!q) return true;
+      return (e.keyword + " " + e.note + " " + e.category).toLowerCase().includes(q);
+    });
+    const list = document.getElementById("list");
+    if (!shown.length) {
+      list.innerHTML = `<div class="card" style="text-align:center;color:#94a3b8;">还没有记录。先把刚才质量不好的那家内衣记下来吧！</div>`;
+      return;
+    }
+    list.innerHTML = shown.map(e => `
+      <div class="item ${e.verdict}">
+        <div class="item-top">
+          <div>
+            <b>${esc(e.keyword)}</b>
+            <span class="sub" style="margin-left:6px;">${esc(e.category)} ${e.price ? "· " + esc(e.price) : ""} · ${(e.createdAt||"").slice(0,10)}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="badge ${e.verdict}">${e.verdict === "avoid" ? "❌ 避雷" : "✅ 回购"}</span>
+            <button class="del" data-id="${esc(e.id)}" type="button">删除</button>
+          </div>
+        </div>
+        ${e.note ? `<div class="item-note">${esc(e.note)}</div>` : ""}
+      </div>
+    `).join("");
+    list.querySelectorAll(".del").forEach(b => b.onclick = () => {
+      entries = entries.filter(x => x.id !== b.dataset.id);
+      persist();
+    });
+  }
+
+  document.querySelectorAll(".t-btn").forEach(btn => {
+    btn.onclick = () => {
+      verdict = btn.dataset.v;
+      document.querySelectorAll(".t-btn").forEach(b => b.classList.toggle("active", b === btn));
+      const sb = document.getElementById("saveBtn");
+      sb.className = "save " + verdict;
+      sb.textContent = verdict === "avoid" ? "记入个人避雷本" : "记入个人回购清单";
+    };
+  });
+
+  document.getElementById("addForm").onsubmit = (e) => {
+    e.preventDefault();
+    const now = new Date().toISOString();
+    entries.unshift({
+      id: "nba_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2,6),
+      verdict,
+      keyword: document.getElementById("kw").value.trim(),
+      category: document.getElementById("cat").value,
+      price: document.getElementById("price").value.trim(),
+      note: document.getElementById("note").value.trim(),
+      tags: [],
+      url: "",
+      host: "",
+      matchDomain: false,
+      createdAt: now,
+      updatedAt: now
+    });
+    document.getElementById("kw").value = "";
+    document.getElementById("price").value = "";
+    document.getElementById("note").value = "";
+    persist();
+  };
+
+  document.getElementById("q").oninput = render;
+  document.getElementById("filter").onchange = render;
+
+  document.getElementById("exportBtn").onclick = () => {
+    const blob = new Blob([JSON.stringify({ app: "NeverBuyAgain", version: "1.0.0", entries }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "neverbuyagain-backup.json";
+    a.click();
+  };
+
+  document.getElementById("importFile").onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (Array.isArray(parsed.entries)) {
+          const ids = new Set(entries.map(x => x.id));
+          parsed.entries.forEach(item => { if (item && item.keyword && !ids.has(item.id)) entries.push(item); });
+          persist();
+        }
+      } catch (_) {}
+      e.target.value = "";
+    };
+    reader.readAsText(file);
+  };
+
+  render();
+</script>
+</body>
+</html>
