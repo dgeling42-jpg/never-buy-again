@@ -71,6 +71,18 @@
     </div>
   </header>
 
+  <section class="card" style="padding:12px 16px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div id="proLine" style="font-size:12px;color:#94a3b8;">免费版：0 / 30 条 · 升级 Pro 解锁无限记录</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <input id="proKey" type="text" placeholder="输入 Pro 激活码 (TF-NBA-...)" style="width:205px;margin:0;padding:6px 9px;font-size:12px;" />
+        <button id="proBtn" class="btn" type="button" style="border-color:#fbbf24;color:#fcd34d;">激活 Pro</button>
+        <a class="btn" href="https://pancake.waffo.ai/store/longdongsoftwarestore-d0x2nxsh/product/PROD_5kbMvJRbVO6yAWmjvH3HMv?type=subscription&amp;currency=USD" target="_blank" rel="noopener" style="background:linear-gradient(135deg,#ef4444,#f97316);border:none;color:#fff;">升级 Pro ($19/年)</a>
+      </div>
+    </div>
+    <div id="proMsg" style="font-size:12px;margin-top:6px;min-height:0;"></div>
+  </section>
+
   <section class="card">
     <div class="toggle">
       <button type="button" class="t-btn active avoid" data-v="avoid">❌ 避雷 · 别再买</button>
@@ -110,13 +122,56 @@
 
 <script>
   const KEY = "nba_web_entries_v1";
+  const PRO_KEY = "nba_web_pro_v1";
+  const FREE_LIMIT = 30;
   let verdict = "avoid";
   let entries = JSON.parse(localStorage.getItem(KEY) || "[]");
+  let proState = JSON.parse(localStorage.getItem(PRO_KEY) || "null");
 
   const esc = (s) => String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 
+  function renderPro() {
+    const line = document.getElementById("proLine");
+    if (proState && proState.valid) {
+      line.style.color = "#fcd34d";
+      line.textContent = `★ PRO 已激活 (${proState.plan || "Pro"} · 无限记录已解锁)`;
+      if (proState.license_key && !document.getElementById("proKey").value) {
+        document.getElementById("proKey").value = proState.license_key;
+      }
+    } else {
+      line.style.color = "#94a3b8";
+      line.textContent = `免费版：${entries.length} / ${FREE_LIMIT} 条 · 升级 Pro ($3.99/月) 解锁无限记录`;
+    }
+  }
+
+  document.getElementById("proBtn").onclick = async () => {
+    const k = document.getElementById("proKey").value.trim().toUpperCase();
+    const msg = document.getElementById("proMsg");
+    if (!k) { msg.style.color = "#f87171"; msg.textContent = "请输入激活码"; return; }
+    msg.style.color = "#94a3b8"; msg.textContent = "验证中...";
+    try {
+      const r = await fetch("/api/license/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ license_key: k, product: "never-buy-again" })
+      });
+      const data = await r.json();
+      if (data && data.valid) {
+        proState = data;
+        localStorage.setItem(PRO_KEY, JSON.stringify(data));
+        msg.style.color = "#34d399"; msg.textContent = "🎉 Pro 激活成功！已解锁无限条数";
+        renderPro();
+      } else {
+        msg.style.color = "#f87171"; msg.textContent = "激活码无效或已过期 (" + ((data && data.reason) || "invalid") + ")";
+      }
+    } catch (_) {
+      msg.style.color = "#f87171"; msg.textContent = "校验服务暂不可达，请稍后重试";
+    }
+  };
+
   function persist() {
     localStorage.setItem(KEY, JSON.stringify(entries));
+    renderPro();
     render();
   }
 
@@ -166,6 +221,12 @@
 
   document.getElementById("addForm").onsubmit = (e) => {
     e.preventDefault();
+    if (!(proState && proState.valid) && entries.length >= FREE_LIMIT) {
+      const msg = document.getElementById("proMsg");
+      msg.style.color = "#f87171";
+      msg.textContent = `免费版已达 ${FREE_LIMIT} 条上限，请在上方激活 Pro 解锁无限记录`;
+      return;
+    }
     const now = new Date().toISOString();
     entries.unshift({
       id: "nba_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2,6),
@@ -216,6 +277,7 @@
     reader.readAsText(file);
   };
 
+  renderPro();
   render();
 </script>
 </body>

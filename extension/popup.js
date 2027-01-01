@@ -22,6 +22,10 @@
   const statsText = document.getElementById("statsText");
   const toastEl = document.getElementById("toast");
   const existingBanner = document.getElementById("existingBanner");
+  const proBar = document.getElementById("proBar");
+  const proStatusText = document.getElementById("proStatusText");
+  const openProBtn = document.getElementById("openProBtn");
+  let isProUser = false;
 
   function renderChips() {
     const list = currentVerdict === "avoid" ? AVOID_TAGS : BUY_TAGS;
@@ -62,6 +66,11 @@
   document.getElementById("openOptions").addEventListener("click", () => {
     chrome.runtime.openOptionsPage();
   });
+  if (openProBtn) {
+    openProBtn.addEventListener("click", () => {
+      chrome.runtime.openOptionsPage();
+    });
+  }
 
   function showToast(msg) {
     toastEl.textContent = msg;
@@ -71,11 +80,23 @@
   }
 
   function refreshStatsAndMatch() {
-    chrome.storage.local.get(["nba_entries"], (res) => {
+    chrome.storage.local.get(["nba_entries", "nba_pro"], (res) => {
       const entries = Array.isArray(res.nba_entries) ? res.nba_entries : [];
+      const pro = res.nba_pro && res.nba_pro.valid ? res.nba_pro : null;
+      isProUser = Boolean(pro);
       const avoidCount = entries.filter((e) => e.verdict === "avoid").length;
       const buyCount = entries.length - avoidCount;
-      statsText.textContent = `避雷 ${avoidCount} · 回购 ${buyCount} · 仅存本地`;
+      statsText.textContent = isProUser
+        ? `避雷 ${avoidCount} · 回购 ${buyCount} · PRO 无限`
+        : `避雷 ${avoidCount} · 回购 ${buyCount} (${entries.length}/${matcher.FREE_LIMIT})`;
+
+      if (proBar && proStatusText && openProBtn) {
+        proBar.className = "pro-bar" + (isProUser ? " is-pro" : "");
+        proStatusText.textContent = isProUser
+          ? `★ PRO 已激活 (${pro.plan || "Pro"})`
+          : `免费版上限 ${matcher.FREE_LIMIT} 条 · 本地隐私`;
+        openProBtn.textContent = isProUser ? "管理许可" : "激活 / 升级 Pro";
+      }
 
       const matches = matcher.findMatches(entries, pageContext);
       if (matches.length > 0) {
@@ -160,8 +181,13 @@
       matchDomain: matchDomainCheck.checked
     });
 
-    chrome.storage.local.get(["nba_entries"], (res) => {
+    chrome.storage.local.get(["nba_entries", "nba_pro"], (res) => {
       const entries = Array.isArray(res.nba_entries) ? res.nba_entries : [];
+      const proActive = Boolean(res.nba_pro && res.nba_pro.valid);
+      if (!proActive && entries.length >= matcher.FREE_LIMIT) {
+        showToast(`免费版已达 ${matcher.FREE_LIMIT} 条上限，点下方升级 Pro`);
+        return;
+      }
       entries.unshift(entry);
       chrome.storage.local.set({ nba_entries: entries }, () => {
         showToast("已保存 ✓");

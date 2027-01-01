@@ -2,12 +2,16 @@
   "use strict";
 
   const matcher = window.NeverBuyAgainMatcher;
+  const VERIFY_API = "https://tinyfoundry.cc/api/license/verify";
   let allEntries = [];
+  let proState = null;
   let activeFilter = "all";
   let searchQuery = "";
 
   const listEl = document.getElementById("entriesList");
   const statusBar = document.getElementById("statusBar");
+  const proSummary = document.getElementById("proSummary");
+  const licenseInput = document.getElementById("licenseInput");
 
   function setStatus(msg, isError) {
     statusBar.style.color = isError ? "#f87171" : "#34d399";
@@ -77,10 +81,62 @@
     });
   }
 
+  function renderProState() {
+    if (!proSummary) return;
+    if (proState && proState.valid) {
+      const exp = proState.expires_at ? proState.expires_at.slice(0, 10) : "永久有效";
+      proSummary.style.color = "#fcd34d";
+      proSummary.textContent = `★ PRO 已激活（${proState.plan || "Pro"} · ${proState.email_masked || ""} · 有效期至 ${exp}）— 无限条数已解锁`;
+      if (licenseInput && proState.license_key && !licenseInput.value) {
+        licenseInput.value = proState.license_key;
+      }
+    } else {
+      proSummary.style.color = "#94a3b8";
+      proSummary.textContent = `当前：免费版（已用 ${allEntries.length}/${matcher.FREE_LIMIT} 条）· 升级 Pro 解锁无限条数与家庭共享备份`;
+    }
+  }
+
   function load() {
-    chrome.storage.local.get(["nba_entries"], (res) => {
+    chrome.storage.local.get(["nba_entries", "nba_pro"], (res) => {
       allEntries = Array.isArray(res.nba_entries) ? res.nba_entries : [];
+      proState = res.nba_pro && res.nba_pro.valid ? res.nba_pro : null;
+      renderProState();
       render();
+    });
+  }
+
+  const verifyBtn = document.getElementById("verifyLicenseBtn");
+  if (verifyBtn) {
+    verifyBtn.addEventListener("click", async () => {
+      const key = (licenseInput.value || "").trim().toUpperCase();
+      if (!key) {
+        setStatus("请先输入激活码（格式如 TF-NBA-XXXX-XXXX-XXXX）", true);
+        return;
+      }
+      verifyBtn.disabled = true;
+      verifyBtn.textContent = "验证中...";
+      try {
+        const resp = await fetch(VERIFY_API, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ license_key: key, product: "never-buy-again" })
+        });
+        const data = await resp.json();
+        if (data && data.valid) {
+          proState = data;
+          chrome.storage.local.set({ nba_pro: data }, () => {
+            renderProState();
+            setStatus("🎉 Pro 激活成功！已解锁无限条数与全部功能 ✓", false);
+          });
+        } else {
+          setStatus(`激活码无效或已过期（原因：${(data && data.reason) || "unknown"}）`, true);
+        }
+      } catch (_) {
+        setStatus("网络校验失败，请检查网络连接后重试", true);
+      } finally {
+        verifyBtn.disabled = false;
+        verifyBtn.textContent = "验证激活";
+      }
     });
   }
 
@@ -98,6 +154,10 @@
 
   document.getElementById("manualForm").addEventListener("submit", (e) => {
     e.preventDefault();
+    if (!(proState && proState.valid) && allEntries.length >= matcher.FREE_LIMIT) {
+      setStatus(`免费版最多记录 ${matcher.FREE_LIMIT} 条，请在上方输入 Pro 激活码解锁无限条数`, true);
+      return;
+    }
     const entry = matcher.createEntry({
       verdict: document.getElementById("mVerdict").value,
       keyword: document.getElementById("mKeyword").value,

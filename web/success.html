@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Welcome to NeverBuyAgain Pro — TinyFoundry</title>
+<style>
+  :root { --bg: #080d1a; --card: #11182c; --border: #1e293b; --text: #f1f5f9; --muted: #94a3b8; --green: #10b981; --accent: #38bdf8; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px;
+    background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.18), var(--bg) 52%);
+    color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .card {
+    max-width: 600px; width: 100%; background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 34px 28px; text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  }
+  .icon {
+    width: 62px; height: 62px; border-radius: 50%; margin: 0 auto 16px;
+    background: rgba(16, 185, 129, 0.16); border: 2px solid var(--green);
+    display: grid; place-items: center; font-size: 28px;
+  }
+  h1 { margin: 0 0 8px; font-size: 26px; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0 0 22px; }
+  .steps {
+    text-align: left; background: #0b1224; border: 1px solid #22304d; border-radius: 14px;
+    padding: 16px 20px; margin-bottom: 24px; font-size: 14px; color: #cbd5e1;
+  }
+  .steps ol { margin: 8px 0 0 18px; padding: 0; }
+  .steps li { margin: 8px 0; }
+  code { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; padding: 2px 6px; border-radius: 6px; }
+  .btns { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    text-decoration: none; font-weight: 700; font-size: 14px; padding: 12px 20px; border-radius: 11px;
+  }
+  .btn-primary { background: linear-gradient(135deg, #38bdf8, #10b981); color: #06101f; }
+  .btn-ghost { border: 1px solid #334155; color: var(--text); }
+  .foot { margin-top: 20px; font-size: 12px; color: var(--muted); }
+  .foot a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon">✓</div>
+    <h1>Welcome to NeverBuyAgain Pro!</h1>
+    <p class="sub">感谢订阅 NeverBuyAgain Pro！你的专属激活码已自动发送到你的付款邮箱。</p>
+
+    <div class="steps">
+      <strong>3 步秒激活（30 Seconds to Activate）：</strong>
+      <ol>
+        <li>打开你的付款邮箱，查找来自 <code>support@tinyfoundry.cc</code> 的邮件，复制你的 <code>TF-NBA-XXXX-XXXX-XXXX</code> 激活码（若 1 分钟未见请瞄一眼垃圾箱）。</li>
+        <li>打开 <strong>NeverBuyAgain 浏览器插件（管理页）</strong> 或下方的 <strong>手机/电脑网页版</strong>。</li>
+        <li>粘贴激活码并点击 <strong>激活 Pro</strong>，即刻解锁无限避雷/回购条数与家庭共享备份！</li>
+      </ol>
+    </div>
+
+    <div class="btns">
+      <a class="btn btn-primary" href="./app.html">打开网页版立即激活</a>
+      <a class="btn btn-ghost" href="./never-buy-again-v1.0.0.zip" download>下载浏览器插件 (.zip)</a>
+      <a class="btn btn-ghost" href="/">返回 TinyFoundry</a>
+    </div>
+
+    <div class="foot">
+      Need help? Contact <a href="mailto:support@tinyfoundry.cc">support@tinyfoundry.cc</a>
+    </div>
+  </div>
+</body>
+</html>
